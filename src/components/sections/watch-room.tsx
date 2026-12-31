@@ -30,7 +30,7 @@ import {
   type Timestamp,
 } from "firebase/firestore";
 import { getDb, isFirebaseConfigured } from "@/lib/firebase";
-import { resolveVideoUrl, hasR2BaseUrl } from "@/lib/r2";
+import { resolveVideoUrl, hasR2BaseUrl } from "@/lib/r2";import {  mediaKeyFromStored, useSignedVideoUrl,  useSubtitleBlobUrl,} from "@/lib/protected-media";
 import { cn } from "@/lib/utils";
 import { WatchChat } from "@/components/sections/watch-chat";
 import { SnowyEasterEgg } from "@/components/ui/snowy-easter-egg";
@@ -243,7 +243,7 @@ export function WatchRoom() {
   // Reported up by WatchChat itself from the messages it already has
   // loaded - no separate Firestore listener needed just for this badge.
   const [unreadChatCount, setUnreadChatCount] = useState(0);
-  const [videoError, setVideoError] = useState(false);
+  const [videoError, setVideoError] = useState(false); const mediaRetryRef = useRef<string | null>(null);
   // Chat starts closed - it opens over the player via the toggle button
   // instead of permanently occupying a column next to the video.
   const [showChat, setShowChat] = useState(false);
@@ -619,8 +619,8 @@ export function WatchRoom() {
     );
   }
 
-  const mediaUrl = useMemo(() => (room.videoUrl ? room.videoUrl : null), [room.videoUrl]);
-  const subtitleTrackUrl = useMemo(() => (room.subtitleUrl ? room.subtitleUrl : null), [room.subtitleUrl]);
+  const storedMediaUrl = resolveVideoUrl(room.videoUrl); const { signed: signedMedia, resign: refreshMediaUrl } = useSignedVideoUrl(storedMediaUrl ?? ""); const mediaUrl = signedMedia?.url ?? (storedMediaUrl && !mediaKeyFromStored(storedMediaUrl) ? storedMediaUrl : null);
+  const subtitleBlobUrl = useSubtitleBlobUrl(room.subtitleUrl ?? ""); const subtitleTrackUrl = subtitleBlobUrl ?? (room.subtitleUrl && !mediaKeyFromStored(room.subtitleUrl) ? room.subtitleUrl : null);
 
   // Playback order for "next episode": section by section, in the order
   // sections were created, then anything left ungrouped at the end -
@@ -1126,7 +1126,7 @@ export function WatchRoom() {
                     onPause={handleLocalPause}
                     onSeeked={handleLocalSeeked}
                     onEnded={handleVideoEnded}
-                    onError={() => setVideoError(true)}
+                    onError={() => { if (storedMediaUrl && mediaRetryRef.current !== storedMediaUrl) { mediaRetryRef.current = storedMediaUrl; refreshMediaUrl(); } else { setVideoError(true); } }}
                   >
                     {subtitleTrackUrl && (
                       <track
@@ -1235,7 +1235,7 @@ export function WatchRoom() {
                         exit={{ opacity: 0 }}
                         className="pointer-events-none absolute inset-0 grid place-items-center bg-black/70 p-6 text-center text-sm text-white"
                       >
-                        Couldn&apos;t load the file. Check that the object in R2 is publicly accessible (Public
+                        Couldn&apos;t load the file. Check that the object in R2 is available through the protected film gateway (Public
                         Access enabled on the bucket or object) and that the link points at the video file itself.
                       </motion.div>
                     )}
