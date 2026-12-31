@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight } from "lucide-react";
-import { withBasePath } from "@/lib/base-path";
+import { ProtectedPhoto } from "@/lib/protected-photo";
 import { collection, getDocs, orderBy, query } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
 import { getAuthInstance, getDb } from "@/lib/firebase";
@@ -85,7 +85,7 @@ function Entry({ m, detailed, flip, onOpen }: {
       >
         <span className="absolute -top-2.5 left-1/2 z-10 h-5 w-20 -translate-x-1/2 rotate-[-4deg] bg-amber-200/70 dark:bg-pink-200/50" />
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={withBasePath(m.image)} alt={m.title} className="aspect-[4/5] w-full object-cover" />
+        <ProtectedPhoto image={m.image} alt={m.title} className="aspect-[4/5] w-full object-cover" />
       </button>
       <div className="min-w-0 pt-1">
         <p className="diary-date font-hand text-2xl font-semibold leading-none md:text-[1.7rem]">{m.date}</p>
@@ -233,7 +233,7 @@ export function MemoriesGrid() {
               <div className="relative bg-white p-3 pb-4 shadow-xl -rotate-1 dark:bg-neutral-100">
                 <span className="absolute -top-2.5 left-1/2 z-10 h-5 w-24 -translate-x-1/2 rotate-[-4deg] bg-amber-200/70 dark:bg-pink-200/50" />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={withBasePath(active.image)} alt={active.title} className="max-h-[70vh] w-full object-cover" />
+                <ProtectedPhoto image={active.image} alt={active.title} className="max-h-[70vh] w-full object-cover" />
               </div>
               <div className="flex flex-col justify-center">
                 <p className="diary-date font-hand text-3xl font-semibold">{active.date}</p>
