@@ -35,10 +35,9 @@ import { cn } from "@/lib/utils";
 import { WatchChat } from "@/components/sections/watch-chat";
 import { usePresenceHeartbeat, usePartnerPresence } from "@/lib/presence";
 import { PresenceBadge } from "@/components/ui/presence-badge";
-import { withBasePath } from "@/lib/base-path";
 import { SnowyEasterEgg } from "@/components/ui/snowy-easter-egg";
 import { CollapsibleCard } from "@/components/ui/collapsible-card";
-import Image from "next/image";
+import { ProtectedPhoto } from "@/lib/protected-photo";
 
 // A single entry in the shared playlist - just enough to show a title in
 // the list and re-hydrate the player when picked. `videoUrl` is always a
@@ -277,8 +276,8 @@ export function WatchRoom() {
   const chatSheetRef = useRef<HTMLDivElement>(null);
 
   const people = [
-    { name: "Misha", photo: "/images/profile-a.jpg", timezone: "Asia/Seoul" },
-    { name: "Nicol", photo: "/images/profile-b.jpg", timezone: "Europe/Prague" },
+    { name: "Misha", photo: "photos/profile-a.jpg", timezone: "Asia/Seoul" },
+    { name: "Nicol", photo: "photos/profile-b.jpg", timezone: "Europe/Prague" },
   ];
   const nameA = people[0]?.name ?? "A";
   const nameB = people[1]?.name ?? "B";
@@ -862,7 +861,7 @@ export function WatchRoom() {
             >
               {photoA && (
                 <span className="relative block h-8 w-8 shrink-0 overflow-hidden rounded-full">
-                  <Image src={withBasePath(photoA)} alt={nameA} fill sizes="32px" className="object-cover" />
+                  <ProtectedPhoto image={photoA} alt={nameA} className="h-full w-full object-cover" />
                 </span>
               )}
               {nameA}
@@ -873,7 +872,7 @@ export function WatchRoom() {
             >
               {photoB && (
                 <span className="relative block h-8 w-8 shrink-0 overflow-hidden rounded-full">
-                  <Image src={withBasePath(photoB)} alt={nameB} fill sizes="32px" className="object-cover" />
+                  <ProtectedPhoto image={photoB} alt={nameB} className="h-full w-full object-cover" />
                 </span>
               )}
               {nameB}

@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { Send, Pencil, Trash2, Check, X as XIcon, Reply as ReplyIcon, Download } from "lucide-react";
 import {
@@ -23,7 +22,7 @@ import {
 } from "firebase/firestore";
 import { getDb, isFirebaseConfigured } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
-import { withBasePath } from "@/lib/base-path";
+import { ProtectedPhoto } from "@/lib/protected-photo";
 import { CHAT_COLLECTION, getLastRead, markWatchChatRead } from "@/lib/watch-chat";
 import { PresenceBadge } from "@/components/ui/presence-badge";
 
@@ -90,7 +89,7 @@ function Avatar({ name, photo, size = 28 }: { name: string; photo?: string; size
         className="relative block shrink-0 overflow-hidden rounded-full ring-1 ring-white/20"
         style={{ width: size, height: size }}
       >
-        <Image src={withBasePath(photo)} alt={name} fill sizes={`${size}px`} className="object-cover" />
+        <ProtectedPhoto image={photo} alt={name} className="h-full w-full object-cover" />
       </span>
     );
   }
