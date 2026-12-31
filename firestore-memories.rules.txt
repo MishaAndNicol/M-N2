@@ -1,0 +1,18 @@
+Firestore rules addition for the diary. Insert INSIDE the existing
+match /databases/{database}/documents { ... } block, next to the
+watchRoom rules. Do not replace the whole ruleset with this file -
+the existing watchRoom/chat/presence rules must stay.
+
+    function isOneOfUs() {
+      return request.auth != null && request.auth.uid in [
+        "Pbdp1Xrv26Ql3z01pCqoZqb9hso2",
+        "1s7hmjvDZ7RWSbe6CkcMjdeAVt03"
+      ];
+    }
+
+    match /memories/{memoryId} {
+      allow read, write: if isOneOfUs();
+    }
+
+If isOneOfUs() already exists in the current rules, add only the
+match /memories block.

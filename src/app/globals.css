@@ -1,0 +1,298 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Light mode: scarlet-and-white palette (Misha's colors). RGB
+       triplets (not hex) so Tailwind's /opacity modifiers -
+       bg-thread/10, border-thread/[0.06], etc. - keep working unchanged
+       across the whole app; only the values here change. */
+    --accent-rgb: 193 51 40;
+    --accent-soft-rgb: 120 40 34;
+    /* Warm pale-red hairline - divider/border color in light mode. */
+    --line-dark-rgb: 234 198 194;
+    --font-display: var(--font-playfair);
+  }
+  .dark {
+    color-scheme: dark;
+    /* Dark mode: pastel purple palette (Nicol's colors). Same shapes,
+       fonts and layout as light mode - only the accent recolors. */
+    --accent-rgb: 196 168 227;
+    --accent-soft-rgb: 150 120 190;
+    /* Soft violet-grey hairline instead of the light mode's red one. */
+    --line-dark-rgb: 74 62 92;
+    /* Same display face as light mode - dark mode isn't a different
+       typographic voice, just a different palette. */
+    --font-display: var(--font-playfair);
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-paper text-ink dark:bg-void dark:text-white/90 font-body antialiased;
+    font-feature-settings: "ss01" 1, "cv01" 1;
+  }
+
+  /* Light mode: crisp white ground with a scarlet glow top and bottom -
+     Misha's color. Same fine turbulence grain and diagonal hairline
+     striations as before, just recolored from gold/teal to red/white.
+     Dark mode renders the exact same texture/layout - same grain, same
+     striations, same two glows top and bottom - just recolored to a
+     pastel purple-on-black palette (Nicol's color) instead, so both
+     themes read as the same underlying scene in different colors. */
+  body {
+    background-image:
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.30  0 0 0 0 0.05  0 0 0 0 0.04  0 0 0 0.035 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+      repeating-linear-gradient(98deg, rgba(193,51,40,0.04) 0px, rgba(193,51,40,0.04) 1px, transparent 1px, transparent 15px),
+      radial-gradient(ellipse 75% 42% at 50% -6%, rgba(193, 51, 40, 0.16), transparent 70%),
+      radial-gradient(ellipse 90% 60% at 50% 112%, rgba(193, 51, 40, 0.10), transparent 65%);
+    background-attachment: fixed;
+  }
+  .dark body {
+    background-image:
+      /* same fractal-noise grain as light mode, recolored to pastel purple */
+      url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix type='matrix' values='0 0 0 0 0.77  0 0 0 0 0.66  0 0 0 0 0.89  0 0 0 0.05 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+      /* same diagonal hairline striations as light mode, recolored */
+      repeating-linear-gradient(98deg, rgba(196,168,227,0.05) 0px, rgba(196,168,227,0.05) 1px, transparent 1px, transparent 15px),
+      /* same top/bottom glow placement as light mode, pastel purple instead of red */
+      radial-gradient(ellipse 75% 42% at 50% -6%, rgba(196, 168, 227, 0.14), transparent 70%),
+      radial-gradient(ellipse 90% 60% at 50% 112%, rgba(196, 168, 227, 0.10), transparent 65%);
+    background-attachment: fixed;
+  }
+
+  /* Slow-drifting swell layer, entirely separate from the body's own
+     (fixed, static) background above. A dedicated fixed pseudo-element
+     so its animation never touches `body` itself - transforming body
+     would break every other position:fixed element on the page (navbar,
+     cursor glow) by handing them a new containing block. Same animation
+     and placement in both themes; only the tint changes. */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: -15%;
+    z-index: -1;
+    pointer-events: none;
+    animation: swell-drift 18s ease-in-out infinite;
+  }
+  body::before {
+    background: radial-gradient(ellipse 60% 30% at 50% 68%, rgba(193, 51, 40, 0.10), transparent 70%);
+  }
+  .dark body::before {
+    background: radial-gradient(ellipse 60% 30% at 50% 68%, rgba(196, 168, 227, 0.12), transparent 70%);
+  }
+
+  ::selection {
+    @apply bg-thread/20 text-thread;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--accent-rgb));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight;
+  }
+}
+
+@layer utilities {
+  .glass {
+    @apply bg-white/60 dark:bg-white/[0.03] backdrop-blur-xl border border-white/40 dark:border-thread/[0.15];
+  }
+  .dark .glass {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06), 0 8px 30px -12px rgba(0, 0, 0, 0.6);
+  }
+
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-6 md:px-10;
+  }
+
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  /* Gallery-plaque annotation, not a UI label - each chapter number and
+     section tag reads like the engraved caption beneath a marine oil
+     painting: an italic display face, a small wave mark, no handwriting,
+     no rotation. No forced `display` here - callers that pair it with an
+     icon add `flex items-center gap-2` themselves and that still works
+     normally. */
+  .eyebrow {
+    @apply font-display text-base italic tracking-[0.02em] text-thread;
+  }
+  .eyebrow::before {
+    content: "\301C";
+    margin-right: 0.35em;
+    font-style: normal;
+    opacity: 0.75;
+  }
+  /* No dark-mode override here on purpose - dark mode uses the exact
+     same eyebrow style as light mode. It reads in white/grey instead of
+     gold purely because .eyebrow's color (text-thread) already follows
+     --accent-rgb, which switches to grayscale under .dark above. */
+
+  /* Shared card treatment used across profile, library, watch, memories,
+     etc. Light mode: a foam-glass pane with a hint of dawn light along
+     its top edge, season-driven radius. Dark mode is the same pane,
+     shape, and radius, just recolored to a white-tinted glass on a near
+     black surface instead of gold-on-cream - no clipped corners, no
+     separate visual language. */
+  .card-surface {
+    @apply rounded-[var(--season-radius)] border border-line bg-white/40;
+    background-image: linear-gradient(180deg, rgba(193, 51, 40, 0.06), transparent 40%);
+    box-shadow: 0 20px 40px -32px rgba(27, 36, 32, 0.35);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .card-surface:hover {
+    border-color: rgba(193, 51, 40, 0.35);
+  }
+  .dark .card-surface {
+    @apply border-line-dark bg-white/[0.04];
+    background-image: linear-gradient(180deg, rgba(196, 168, 227, 0.08), transparent 40%);
+    box-shadow: 0 20px 40px -32px rgba(0, 0, 0, 0.8);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease;
+  }
+  .dark .card-surface:hover {
+    border-color: rgba(196, 168, 227, 0.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The site used to switch between four seasonal design variations; that
+   system has been removed and summer is now the single, permanent look.
+   These variables are kept (rather than inlined everywhere they're used)
+   purely so components that reference var(--season-radius) etc. don't
+   need per-component edits - they're just fixed constants now. */
+:root {
+  --season-radius: 1.25rem;
+  --season-radius-sm: 0.85rem;
+  --season-accent: rgb(var(--accent-rgb));
+  --season-divider: theme("colors.line");
+}
+.dark {
+  --season-divider: theme("colors.line-dark");
+}
+
+.season-particle {
+  position: absolute;
+  top: -8%;
+  border-radius: 50%;
+  opacity: 0.55;
+  will-change: transform, opacity;
+}
+
+@keyframes season-flicker {
+  0%, 100% { transform: translateY(0); opacity: 0.15; }
+  50% { transform: translateY(calc(var(--drift) * -1)); opacity: 0.85; }
+}
+
+.season-particle--summer {
+  background: radial-gradient(circle, #fff4c2, #e0a83e);
+  box-shadow: 0 0 8px 2px rgba(224, 168, 62, 0.55);
+  animation: season-flicker ease-in-out infinite;
+}
+
+.dark .season-particle--summer {
+  background: radial-gradient(circle, #f5f5f5, #ffffff);
+  box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.4);
+  opacity: 0.4;
+}
+
+/* Gentle star twinkle, used by the cursor glow in dark mode. */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.08); }
+}
+.dark .cursor-glow {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+/* Mobile and tablet: chat and typing comfort */
+@media (max-width: 1023px) {
+  input, textarea, select { font-size: 16px !important; }
+  button, a { -webkit-tap-highlight-color: transparent; }
+}
+@media (max-width: 639px) {
+  .container-page { padding-left: 1rem; padding-right: 1rem; }
+}
+
+/* Home split: diagonal halves on desktop, stacked on phone */
+.home-side-left { clip-path: polygon(0 0, 58% 0, 42% 100%, 0 100%); }
+.home-side-right { clip-path: polygon(58% 0, 100% 0, 100% 100%, 42% 100%); }
+/* Fit each photo to its own half, not the whole screen, so the
+   vertical images are not cropped into a thin strip. */
+.home-side-left img { width: 58vw !important; }
+.home-side-right img { left: 42vw !important; width: 58vw !important; }
+@media (max-width: 767px) {
+  .home-side-left { clip-path: polygon(0 0, 100% 0, 100% 54%, 0 46%); }
+  .home-side-right { clip-path: polygon(0 46%, 100% 54%, 100% 100%, 0 100%); }
+  .home-side-left img { width: 100vw !important; height: 54dvh !important; }
+  .home-side-right img { left: 0 !important; top: 46dvh !important; width: 100vw !important; height: 54dvh !important; }
+}
+@keyframes home-kenburns {
+  from { transform: scale(1); }
+  to { transform: scale(1.08); }
+}
+.home-kenburns { animation: home-kenburns 40s ease-in-out infinite alternate; }
+
+/* Memories diary spread, as in the mockups: warm table in light theme,
+   starry night in dark theme, cream / deep-blue paper, centre spine. */
+.diary-room { background: #b98d63; }
+.dark .diary-room {
+  background:
+    radial-gradient(1.5px 1.5px at 12% 22%, rgba(255,255,255,0.8), transparent 60%),
+    radial-gradient(1px 1px at 32% 68%, rgba(255,255,255,0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 58% 14%, rgba(255,255,255,0.7), transparent 60%),
+    radial-gradient(1px 1px at 76% 44%, rgba(255,255,255,0.6), transparent 60%),
+    radial-gradient(1.5px 1.5px at 90% 80%, rgba(255,255,255,0.8), transparent 60%),
+    radial-gradient(1px 1px at 44% 88%, rgba(255,255,255,0.5), transparent 60%),
+    #070a1e;
+}
+.diary {
+  background: #f7efdd;
+  color: #3a2f28;
+  border-radius: 1.25rem;
+  box-shadow: 0 30px 60px -24px rgba(60, 40, 20, 0.55);
+  position: relative;
+}
+.dark .diary {
+  background:
+    radial-gradient(1.5px 1.5px at 18% 30%, rgba(255,255,255,0.55), transparent 60%),
+    radial-gradient(1px 1px at 42% 12%, rgba(255,255,255,0.45), transparent 60%),
+    radial-gradient(1.5px 1.5px at 67% 55%, rgba(255,255,255,0.5), transparent 60%),
+    radial-gradient(1px 1px at 85% 26%, rgba(255,255,255,0.45), transparent 60%),
+    radial-gradient(1px 1px at 28% 78%, rgba(255,255,255,0.4), transparent 60%),
+    #141a3d;
+  color: #e8e4f5;
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.9);
+}
+@media (min-width: 768px) {
+  .diary::before {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0; left: 50%;
+    width: 72px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, rgba(90,60,30,0.16) 42%, rgba(90,60,30,0.28) 50%, rgba(90,60,30,0.16) 58%, transparent);
+    pointer-events: none;
+    z-index: 1;
+  }
+  .dark .diary::before {
+    background: linear-gradient(90deg, transparent, rgba(0,0,0,0.35) 42%, rgba(0,0,0,0.55) 50%, rgba(0,0,0,0.35) 58%, transparent);
+  }
+}
+.diary-date { color: #b23a2e; }
+.dark .diary-date { color: #e8c877; }
