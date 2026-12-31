@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Film,
@@ -38,6 +38,7 @@ import { PresenceBadge } from "@/components/ui/presence-badge";
 import { SnowyEasterEgg } from "@/components/ui/snowy-easter-egg";
 import { CollapsibleCard } from "@/components/ui/collapsible-card";
 import { ProtectedPhoto } from "@/lib/protected-photo";
+import { useSignedVideoUrl, useSubtitleBlobUrl } from "@/lib/protected-media";
 
 // A single entry in the shared playlist - just enough to show a title in
 // the list and re-hydrate the player when picked. `videoUrl` is always a
@@ -623,8 +624,43 @@ export function WatchRoom() {
     );
   }
 
-  const mediaUrl = useMemo(() => (room.videoUrl ? room.videoUrl : null), [room.videoUrl]);
-  const subtitleTrackUrl = useMemo(() => (room.subtitleUrl ? room.subtitleUrl : null), [room.subtitleUrl]);
+  // Protected media: signed Worker URL for video (native <video>
+  // cannot send Authorization), blob URL for subtitles (Bearer fetch).
+  const { signed, resign } = useSignedVideoUrl(room.videoUrl);
+  const subtitleTrackUrl = useSubtitleBlobUrl(room.subtitleUrl);
+  const [mediaUrl, setMediaUrl] = useState<string | null>(null);
+  const mediaEpisodeRef = useRef("");
+  useEffect(() => {
+    if (!signed) return;
+    const episodeChanged = mediaEpisodeRef.current !== room.videoUrl;
+    const paused = !videoRef.current || videoRef.current.paused;
+    // Swap immediately on episode change or while paused; while a film
+    // is playing keep the current signed URL (valid 4 h) and let the
+    // refreshed one take over at the next pause/episode/error.
+    if (episodeChanged || paused || !mediaUrl) {
+      mediaEpisodeRef.current = room.videoUrl;
+      setMediaUrl(signed.url);
+    }
+  }, [signed, room.videoUrl, mediaUrl]);
+  const handleVideoError = useCallback(async () => {
+    // One re-sign + position restore before showing the error overlay
+    // (covers an expired signed URL after a very long pause).
+    const video = videoRef.current;
+    const pos = video?.currentTime ?? 0;
+    const wasPaused = video?.paused ?? true;
+    const fresh = await resign().catch(() => null);
+    if (fresh) {
+      setMediaUrl(fresh.url);
+      requestAnimationFrame(() => {
+        if (videoRef.current) {
+          videoRef.current.currentTime = pos;
+          if (!wasPaused) videoRef.current.play().catch(() => setVideoError(true));
+        }
+      });
+    } else {
+      setVideoError(true);
+    }
+  }, [resign]);
 
   // Playback order for "next episode": section by section, in the order
   // sections were created, then anything left ungrouped at the end -
@@ -1108,7 +1144,7 @@ export function WatchRoom() {
                   )}
                 >
                   <video
-                    key={mediaUrl}
+                    key={room.videoUrl}
                     ref={videoRef}
                     src={mediaUrl}
                     controls
@@ -1123,14 +1159,14 @@ export function WatchRoom() {
                     // subtitle track is actually attached, since this also
                     // switches the *video* fetch to CORS mode, which needs
                     // the R2 bucket's CORS policy to allow it too.
-                    crossOrigin={subtitleTrackUrl ? "anonymous" : undefined}
+                    crossOrigin="anonymous"
                     className="h-full w-full"
                     onLoadedMetadata={handleLoadedMetadata}
                     onPlay={handleLocalPlay}
                     onPause={handleLocalPause}
                     onSeeked={handleLocalSeeked}
                     onEnded={handleVideoEnded}
-                    onError={() => setVideoError(true)}
+                    onError={handleVideoError}
                   >
                     {subtitleTrackUrl && (
                       <track
@@ -1241,8 +1277,7 @@ export function WatchRoom() {
                         exit={{ opacity: 0 }}
                         className="pointer-events-none absolute inset-0 grid place-items-center bg-black/70 p-6 text-center text-sm text-white"
                       >
-                        Couldn&apos;t load the file. Check that the object in R2 is publicly accessible (Public
-                        Access enabled on the bucket or object) and that the link points at the video file itself.
+                        Couldn&apos;t load the file. Check that you are signed in and that the file exists in the private films bucket.
                       </motion.div>
                     )}
                   </AnimatePresence>
