@@ -24,7 +24,6 @@ import { getDb, isFirebaseConfigured } from "@/lib/firebase";
 import { cn } from "@/lib/utils";
 import { ProtectedPhoto } from "@/lib/protected-photo";
 import { CHAT_COLLECTION, getLastRead, markWatchChatRead } from "@/lib/watch-chat";
-import { PresenceBadge } from "@/components/ui/presence-badge";
 
 // A small snapshot of the message being replied to - stored on the reply
 // itself (not just an id) so the quoted preview keeps working even if the
@@ -118,8 +117,6 @@ export function WatchChat({
   visible = true,
   onClose,
   onUnreadChange,
-  partnerOnline = false,
-  partnerLastSeen = null,
 }: {
   whoAmI: "a" | "b";
   nameA: string;
@@ -148,10 +145,6 @@ export function WatchChat({
   // button in watch-room.tsx) can badge itself without needing its own
   // separate Firestore listener on this same collection.
   onUnreadChange?: (count: number) => void;
-  // The other person's online state, passed down from watch-room.tsx
-  // (which owns the single presence listener) instead of subscribing again here.
-  partnerOnline?: boolean;
-  partnerLastSeen?: string | null;
 }) {
   const connected = isFirebaseConfigured;
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -430,22 +423,6 @@ export function WatchChat({
       >
         <div className="flex min-w-0 items-center gap-2.5">
           <Avatar name={otherName} photo={otherPhoto} size={32} />
-          <div className="min-w-0">
-            <p className={cn("eyebrow !text-sm", overlay && "!text-white/70")}>Chat</p>
-            <p className={cn("truncate text-xs", overlay ? "text-white/60" : "text-mist")}>
-              {!connected
-                ? `Local preview - talking to yourself as ${myName}`
-                : `You, ${myName} - talking with ${otherName}`}
-            </p>
-            {connected && (
-              <PresenceBadge
-                online={partnerOnline}
-                lastSeen={partnerLastSeen}
-                tone={overlay ? "light" : "default"}
-                className={cn("text-[11px]", overlay ? "text-white/60" : "text-mist")}
-              />
-            )}
-          </div>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           {whoAmI === "a" && connected && (
