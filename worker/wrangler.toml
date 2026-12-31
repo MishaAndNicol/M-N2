@@ -8,3 +8,4 @@ bucket_name = "two-story-photos-private"
 FIREBASE_PROJECT_ID = "misha-and-nicol"
 ALLOWED_UIDS = "Pbdp1Xrv26Ql3z01pCqoZqb9hso2,1s7hmjvDZ7RWSbe6CkcMjdeAVt03"
 ALLOWED_ORIGINS = "https://mishaandnicol.github.io"
+# deploy
