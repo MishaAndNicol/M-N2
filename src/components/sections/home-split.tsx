@@ -7,18 +7,18 @@ type Phase = "morning" | "day" | "evening" | "night";
 type HerCity = "nitra" | "brno";
 
 const OBJECT_POSITION: Record<string, string> = {
-  "suwon-morning": "30% 60%",
-  "suwon-day": "65% 72%",
-  "suwon-evening": "40% 50%",
-  "suwon-night": "50% 55%",
-  "nitra-morning": "30% 65%",
-  "nitra-day": "50% 45%",
-  "nitra-evening": "50% 68%",
+  "suwon-morning": "72% 50%",
+  "suwon-day": "42% 45%",
+  "suwon-evening": "45% 42%",
+  "suwon-night": "50% 32%",
+  "nitra-morning": "50% 42%",
+  "nitra-day": "50% 42%",
+  "nitra-evening": "45% 38%",
   "nitra-night": "65% 45%",
   "brno-morning": "55% 38%",
   "brno-day": "50% 68%",
   "brno-evening": "60% 32%",
-  "brno-night": "50% 68%",
+  "brno-night": "50% 38%",
 };
 
 function phaseFor(hour: number): Phase {
